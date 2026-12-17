@@ -1,5 +1,11 @@
 import React from 'react';
-import { Text, View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import {
+  Text,
+  View,
+  StyleSheet,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
 import { useTheme } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
@@ -48,12 +54,11 @@ const WarningItem: React.FC<WarningItemProps> = ({
   const info = Array.isArray(warning.info)
     ? selectCapInfoByLanguage(warning.info, i18n.language)
     : warning.info;
-  const infoEn = Array.isArray(warning.info) ? selectCapInfoByLanguage(warning.info, 'en'): warning.info;
+  const infoEn = Array.isArray(warning.info)
+    ? selectCapInfoByLanguage(warning.info, 'en')
+    : warning.info;
 
-  const areaDesc = info.area.areaDesc
-    .charAt(0)
-    .toUpperCase()
-    .concat(info.area.areaDesc.substring(1));
+  const areaDesc = info.area.areaDesc;
 
   const formatAreasDescription = (description: string): string => {
     let areas = description.split(',').map((area) => area.trim());
@@ -124,7 +129,7 @@ const WarningItem: React.FC<WarningItemProps> = ({
           <Text style={[styles.headingText, { color: colors.hourListText }]}>
             {timespan}
           </Text>
-          { showAreas && (
+          {showAreas && (
             <Text style={[styles.headingText, { color: colors.hourListText }]}>
               {capViewSettings?.hideLongArealist &&
               areaCount > MAX_AREA_COUNT_FOR_HIDE_LONG_AREA_LIST

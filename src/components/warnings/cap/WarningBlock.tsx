@@ -40,19 +40,29 @@ function WarningBlock({
   const { i18n } = useTranslation();
   const locale = i18n.language;
 
-  const sortedWarnings = useMemo(() => [...warnings].sort((a, b) => {
-    const aInfo = Array.isArray(a.info) ? selectCapInfoByLanguage(a.info, locale) : a.info;
-    const bInfo = Array.isArray(b.info) ? selectCapInfoByLanguage(b.info, locale) : b.info;
+  const sortedWarnings = useMemo(
+    () =>
+      [...warnings].sort((a, b) => {
+        const aInfo = Array.isArray(a.info)
+          ? selectCapInfoByLanguage(a.info, locale)
+          : a.info;
+        const bInfo = Array.isArray(b.info)
+          ? selectCapInfoByLanguage(b.info, locale)
+          : b.info;
 
-    const severityDiff =
-      severities.indexOf(bInfo.severity) - severities.indexOf(aInfo.severity);
+        const severityDiff =
+          severities.indexOf(bInfo.severity) -
+          severities.indexOf(aInfo.severity);
 
-    if (severityDiff !== 0) return severityDiff;
+        if (severityDiff !== 0) return severityDiff;
 
-    return (
-      moment(aInfo.onset).toDate().getTime() - moment(bInfo.onset).toDate().getTime()
-    );
-  }), [warnings, locale]);
+        return (
+          moment(aInfo.onset).toDate().getTime() -
+          moment(bInfo.onset).toDate().getTime()
+        );
+      }),
+    [warnings, locale]
+  );
 
   const dailySeverities = getSeveritiesForDays(
     sortedWarnings,
@@ -72,11 +82,16 @@ function WarningBlock({
     let mostSevere = sortedWarnings[0];
 
     sortedWarnings.forEach((warning) => {
-      const info = Array.isArray(warning.info) ? selectCapInfoByLanguage(warning.info, locale) : warning.info;
-      const currentMostSevereInfo =
-        Array.isArray(mostSevere.info) ? selectCapInfoByLanguage(mostSevere.info, locale) : mostSevere.info;
+      const info = Array.isArray(warning.info)
+        ? selectCapInfoByLanguage(warning.info, locale)
+        : warning.info;
+      const currentMostSevereInfo = Array.isArray(mostSevere.info)
+        ? selectCapInfoByLanguage(mostSevere.info, locale)
+        : mostSevere.info;
 
-      const currentSeverity = severities.indexOf(currentMostSevereInfo.severity);
+      const currentSeverity = severities.indexOf(
+        currentMostSevereInfo.severity
+      );
       const severity = severities.indexOf(info.severity);
 
       if (severity > currentSeverity) {
@@ -89,10 +104,11 @@ function WarningBlock({
 
   const headerWarningAreas = [
     ...new Set(
-      sortedWarnings
-        .map((warning) => Array.isArray(warning.info) ?
-          selectCapInfoByLanguage(warning.info, locale).area.areaDesc : warning.info.area.areaDesc)
-        .map((area) => area.charAt(0).toUpperCase().concat(area.substring(1)))
+      sortedWarnings.map((warning) =>
+        Array.isArray(warning.info)
+          ? selectCapInfoByLanguage(warning.info, locale).area.areaDesc
+          : warning.info.area.areaDesc
+      )
     ),
   ].join(', ');
 
@@ -102,7 +118,7 @@ function WarningBlock({
       return {
         onset: info.onset,
         expiry: info.expires,
-      }
+      };
     });
     timespans.sort(
       (span1, span2) =>
@@ -122,8 +138,12 @@ function WarningBlock({
       const onset = moment(span.onset);
       const expiry = moment(span.expiry);
 
-      if (onset.toDate().getTime() < currentInterval.expiry.toDate().getTime()) {
-        if (expiry.toDate().getTime() > currentInterval.expiry.toDate().getTime()) {
+      if (
+        onset.toDate().getTime() < currentInterval.expiry.toDate().getTime()
+      ) {
+        if (
+          expiry.toDate().getTime() > currentInterval.expiry.toDate().getTime()
+        ) {
           currentInterval.expiry = expiry;
         }
       } else {
@@ -134,13 +154,16 @@ function WarningBlock({
     intervals.push(currentInterval);
 
     return intervals.map(({ onset, expiry }) => {
-      const onsetFormatted = onset.formatDateTime('weekdayAbbreviationAndDate', locale);
+      const onsetFormatted = onset.formatDateTime(
+        'weekdayAbbreviationAndDate',
+        locale
+      );
 
       if (onset.isSame(expiry, 'day')) return onsetFormatted;
 
       const expiryFormatted = expiry
         .locale(locale)
-        .formatDateTime('weekdayAbbreviationAndDate', locale);;
+        .formatDateTime('weekdayAbbreviationAndDate', locale);
       return `${onsetFormatted} - ${expiryFormatted}`;
     });
   };
@@ -153,16 +176,16 @@ function WarningBlock({
     const start = moment(info.onset).tz(defaultLocation.timezone);
     const end = moment(info.expires).tz(defaultLocation.timezone);
     const startFormatted = `${start.formatDateTime(
-        'weekdayAbbreviationAndDate',
-        locale
-      )} ${start.formatDateTime('time', locale, clockType)}`;
+      'weekdayAbbreviationAndDate',
+      locale
+    )} ${start.formatDateTime('time', locale, clockType)}`;
 
     const endFormatted = start.isSame(end, 'day')
       ? end.formatDateTime('time', locale, clockType)
       : `${end.formatDateTime(
-        'weekdayAbbreviationAndDate',
-        locale
-      )} ${end.formatDateTime('time', locale, clockType)}`;
+          'weekdayAbbreviationAndDate',
+          locale
+        )} ${end.formatDateTime('time', locale, clockType)}`;
     return `${startFormatted} - ${endFormatted}`;
   });
 
@@ -188,7 +211,9 @@ function WarningBlock({
             { backgroundColor: colors.accordionContentBackground },
           ]}>
           {sortedWarnings.map((warning, index) => {
-            const info = Array.isArray(warning.info) ? warning.info[0] : warning.info;
+            const info = Array.isArray(warning.info)
+              ? warning.info[0]
+              : warning.info;
             return (
               <WarningItem
                 key={`${warning.identifier}-${info.area.areaDesc}`}
@@ -198,8 +223,8 @@ function WarningBlock({
                 showDescription
                 timespan={warningTimeSpans[index]}
               />
-            )}
-          )}
+            );
+          })}
         </View>
       )}
     </View>
